@@ -104,7 +104,7 @@ details[open] summary .ic{transform:rotate(180deg)}
 [data-band="cz"]{--tone:#435b78; --tint:#edf2f8}
 [data-band="loss"]{--tone:#086855; --tint:#def5ed}
 [data-band="uncertain"]{--tone:#915100; --tint:#fff1d5}
-[data-band="win"]{--tone:#334fa2; --tint:#e7edff}
+[data-band="unlikelyLoss"]{--tone:#334fa2; --tint:#e7edff}
 .guide dl>.matched{background:var(--tint); border-radius:7px; font-weight:650; color:var(--tone)}
 .guide dl>.matched dt{background:var(--tone); color:#fff}
 .note{display:flex; align-items:flex-start; gap:7px; line-height:1.6; color:var(--muted); font-size:.8375rem; margin-top:10px}
@@ -199,6 +199,61 @@ dialog .small{font-size:.8125rem; margin:12px 0 0; color:var(--muted)}
   .guide dt{font-size:.8125rem}
   .mini-table,.eq{padding:8px; font-size:.8125rem}
 }
+
+.revision,#helpTitle small{display:inline-block; margin-left:7px; color:#4b607a; font-weight:600; font-size:.8125rem}
+@media(max-width:420px){.scenario{padding:11px}.scenario div{font-size:.875rem}.scenario h3{font-size:.925rem}.scenario strong{font-size:1rem}.tag{font-size:.8rem;padding:4px 9px}#helpTitle small{margin:0}}
+[data-band="leanLoss"]{--tone:#175f72; --tint:#e3f4f9}
+[data-band="leanWin"]{--tone:#60458b; --tint:#f0eafb}
+.columns,.entry{display:grid;grid-template-columns:1.03fr 1fr .95fr;gap:10px;align-items:center}
+.columns{color:var(--muted);font-size:.875rem;font-weight:650;border-bottom:1px solid var(--line);padding:5px 0 8px}
+.columns span:not(:first-child){text-align:center}
+.columns small{font-weight:500;font-size:.75rem;color:#61738a}
+.entry .field{width:100%;min-width:0}
+.entry>div{min-width:0}
+.hint:not(:empty){display:block;font-size:.78rem}
+.coin-help,.scope{color:var(--muted);font-size:.8375rem;line-height:1.55}
+.coin-help{margin:6px 0 3px}
+.scope{display:flex;align-items:flex-start;gap:7px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.scope .ic{margin-top:2px}
+.facts{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+.facts summary{padding:7px 0 3px;gap:8px}
+#factsSummary{margin-left:auto;color:var(--muted);font-size:.8125rem}
+.checks{display:grid;gap:4px;margin-top:10px}
+.checks label{display:flex;align-items:center;gap:10px;cursor:pointer;padding:9px 10px;background:var(--soft);border-radius:8px;font-weight:550;font-size:.92rem}
+.checks input{margin:0;appearance:auto;-webkit-appearance:checkbox;width:19px;height:19px;accent-color:var(--blue);flex-shrink:0;padding:0}
+.checks input:focus-visible{outline:2px solid #498af2;outline-offset:2px}
+#last.compact{font-size:1rem;padding-top:4px}
+.reading{font-size:.875rem;line-height:1.65;overflow-wrap:anywhere}
+.reading strong,.reading span{display:block}
+.reading strong{color:var(--ink)}
+.reading span{color:#425872}
+.reading.unknown strong{color:#874809}
+.reading+.reading{margin-top:9px;border-top:1px dashed var(--line);padding-top:9px}
+#coinEvidence{background:var(--soft);padding:10px 13px;margin-top:14px;border-radius:9px}
+#coinEvidence:has(.positive){background:#eaf7f5}
+.positive strong{color:#076558}
+@media(max-width:545px){
+  .columns,.entry{gap:8px;grid-template-columns:1.06fr 1fr .95fr}
+  .entry input{font-size:1.05rem;padding-right:30px}
+  .entry .field span{right:10px}
+  .columns{font-size:.82rem;padding:2px 0 5px}
+  .hint:not(:empty){font-size:.765rem}
+  .scope,.coin-help{font-size:.8125rem}
+  .facts{margin-top:10px;padding-top:5px}
+}
+@media(max-width:374px){
+  .entry,.columns{gap:6px;grid-template-columns:1fr 1fr .92fr}
+  .columns small{font-size:.73rem}
+  .entry input{padding-right:25px;padding-left:3px}
+  .entry .field span{right:7px}
+  .entry input,.metrics strong{font-size:1rem}
+  .hint:not(:empty){font-size:.75rem}
+  #last.compact{font-size:.9rem}
+}
+.release{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.release .revision{margin-left:0}
+#reloadPage{font-size:.8125rem;color:var(--blue);padding:0 6px;min-height:44px}
+@media(max-width:740px){.release{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -239,7 +294,7 @@ dialog .small{font-size:.8125rem; margin:12px 0 0; color:var(--muted)}
     <div class="seal" aria-label="番長番付" role="img"><span aria-hidden="true">番長<br>番付</span></div>
     <div class="headline">
       <h1>駆け抜け判別ツール</h1>
-      <p>対決未勝利による天井短縮（599G＋α）を推定</p>
+      <p>AT終了時の差と信号出玉から天井短縮を推定</p>
     </div>
     <button id="how" aria-haspopup="dialog"><svg class="ic"><use href="#book"/></svg>使い方</button>
   </div>
@@ -264,15 +319,25 @@ dialog .small{font-size:.8125rem; margin:12px 0 0; color:var(--muted)}
     </div>
     <div class="history-head">
       <h3>ART履歴</h3>
-      <span>「スタート」欄を新しい順に入力</span>
+      <span>新しい順に入力</span>
     </div>
+    <div class="columns" aria-hidden="true"><span>信号</span><span>スタート</span><span>出玉 <small>任意</small></span></div>
     <div id="history"></div>
+    <p class="coin-help">出玉は各信号の開始から2G分です。不明なら空欄にしてください。</p>
     <button id="toggleExtraBtn" aria-controls="history"><svg class="ic"><use href="#plus"/></svg><span>履歴を追加</span></button>
     <div class="settings">
       <label for="czUnit">CZ1回あたりの補正</label>
       <button id="resetUnit" hidden>12Gに戻す</button>
       <span class="field"><input id="czUnit" type="text" inputmode="numeric" autocomplete="off" value="12" enterkeyhint="done"><span>G</span></span>
     </div>
+    <details class="facts" id="facts">
+      <summary>確認できた状況 <span id="factsSummary">任意</span><svg class="ic"><use href="#down"/></svg></summary>
+      <div class="checks">
+        <label><input type="checkbox" id="won">前回AT中に対決勝利あり</label>
+        <label><input type="checkbox" id="upper">上位AT後</label>
+        <label><input type="checkbox" id="resetAfter">設定変更後</label>
+      </div>
+    </details>
     <p id="error" role="alert" hidden></p>
   </section>
 
@@ -287,11 +352,13 @@ dialog .small{font-size:.8125rem; margin:12px 0 0; color:var(--muted)}
           <div class="verdict-head"><svg class="ic"><use id="icon" href="#clock"/></svg><output id="result">未判定</output></div>
           <p id="reason">液晶のAT間G数とデータ機の現在G数を入力してください。</p>
         </div>
-        <div class="metrics">
+
+        <div id="metrics" class="metrics">
           <div><span id="diffCaption">AT終了時の差</span><strong id="diff">—</strong></div>
-          <div><span>最後の対決</span><strong id="last">—</strong></div>
+          <div><span>最後の対決（差）</span><strong id="last">—</strong></div>
         </div>
-        <p id="evidence" hidden></p>
+        <div id="coinEvidence" hidden></div>
+        <div id="evidence" hidden></div>
         <div id="calculation" hidden>
           <div id="formula"></div>
           <details id="process" hidden>
@@ -300,109 +367,151 @@ dialog .small{font-size:.8125rem; margin:12px 0 0; color:var(--muted)}
           </details>
         </div>
       </div>
+      <p class="scope"><svg class="ic"><use href="#info"/></svg><span>上位AT後・設定変更後も短縮対象です。未勝利の可能性が低い場合や判別できない場合も、短縮を否定できません。</span></p>
     </section>
     <section class="card guide" aria-labelledby="guideHeading">
       <h2 id="guideHeading"><svg class="ic"><use href="#gauge"/></svg>差から見る最終対決の目安</h2>
       <dl>
-        <div data-band="cz"><dt>24G以下</dt><dd>通常時のCZとみて再計算</dd></div>
-        <div data-band="loss"><dt>25〜34G</dt><dd>敗北の可能性が高い</dd></div>
-        <div data-band="uncertain"><dt>35〜40G</dt><dd>勝敗の判別が難しい</dd></div>
-        <div data-band="win"><dt>41G以上</dt><dd>勝利の可能性が高い</dd></div>
+        <div data-band="cz"><dt>23G以下</dt><dd>CZを仮定して再計算</dd></div>
+        <div data-band="loss"><dt>24〜33G</dt><dd>敗北濃厚</dd></div>
+        <div data-band="leanLoss"><dt>34G</dt><dd>敗北寄り</dd></div>
+        <div data-band="uncertain"><dt>35〜36G</dt><dd>判断しにくい</dd></div>
+        <div data-band="leanWin"><dt>37〜39G</dt><dd>勝利寄り</dd></div>
+        <div data-band="unlikelyLoss"><dt>40G以上</dt><dd>敗北の可能性が低い</dd></div>
       </dl>
-      <p class="note"><svg class="ic"><use href="#info"/></svg><span>最後の対決が敗北でも、AT中に一度でも勝っていれば対決未勝利には該当しません。</span></p>
+      <p class="note"><svg class="ic"><use href="#info"/></svg><span>信号出玉が24枚以上ならライバルボーナスの可能性が高まります。24枚未満でも勝利とは限りません。</span></p>
     </section>
   </div>
 </main>
-<footer class="wrap">判別は目安です。信号の遅れやCZの消化G数で差が変わるため、スランプグラフもご確認ください。</footer>
+<footer class="wrap">履歴は推定です。スランプグラフで通常時とAT中を区別できる場合は、あわせて確認してください。<div class="release">
+  <span class="revision">v3.0</span>
+  <button id="reloadPage" type="button" hidden><svg class="ic"><use href="#reset"/></svg>最新版を再読み込み</button>
+</div></footer>
 
 <dialog id="examples" aria-labelledby="exTitle">
   <div class="dialog-top"><h2 id="exTitle">入力例を試す</h2><button data-close aria-label="閉じる"><svg class="ic"><use href="#close"/></svg></button></div>
   <p>例を選ぶと入力値を置き換え、CZ補正を12Gにします。履歴は新しい順です。</p>
   <div id="samples"></div>
-  <p class="small">連チャン例は、資料の差を再現するために液晶と現在のG数を仮定しています。</p>
+  <p class="small">「仮の例」は判定の違いを試すための数値です。入力例を選ぶと確認状況もリセットします。</p>
 </dialog>
 <dialog id="help" aria-labelledby="helpTitle">
-  <div class="dialog-top"><h2 id="helpTitle">使い方と判別の目安</h2><button data-close aria-label="閉じる"><svg class="ic"><use href="#close"/></svg></button></div>
-  <h3>「スタート」欄の入力方法</h3>
-  <p>AT終了後の通常時に、液晶のAT間G数とデータ機の現在G数を入力します。ART履歴は直近の行を「前回」とし、古い方へ順に入力してください。出玉欄は使いません。</p>
-  <h3>最後の対決を推定する</h3>
-  <p>信号はCZ・ビクトリーチャージ・ライバルボーナスの開始時に上がり、AT開始・終了時には上がりません。液晶は伍王像終了後から数えます。</p>
-  <p class="eq">差 ＝ 現在G数 ＋ 足した履歴の合計<br>− 液晶AT間G数 − CZ回数 × 補正G数</p>
-  <p>まず現在G数から液晶G数を引きます。差がマイナスを含む24G以下なら、失敗CZを1回仮定し、次の履歴を足して補正分を引きます。初めて25G以上になった時点で止めます。</p>
-  <p>補正は1回12Gが目安です。漢磨きチャレンジは12G＋α、漢磨きバトルは10G＋αで、回数が増えるほど誤差が重なります。</p>
-  <p>敗北時はライバルボーナス最短5G＋伍王像20Gで最短25G。勝利時はビクトリーチャージ最短1G＋ビクトリーボーナス最短14G＋伍王像20Gで最短35Gです。</p>
-  <h3>AT全体が未勝利だったかを確認する</h3>
-  <p>差が25〜34Gなら、計算に足さなかった次の2件を確認します。新しい方が30G前後（ここでは25〜35G）、古い方が100G以上なら、CZ成功後の初戦で敗北して終了した可能性が高いとみます。</p>
+  <div class="dialog-top"><h2 id="helpTitle">使い方と判別の目安 <small>v3.0</small></h2><button data-close aria-label="閉じる"><svg class="ic"><use href="#close"/></svg></button></div>
+  <h3>新しい信号から入力</h3>
+  <p>AT終了後、通常時の液晶AT間G数とデータ機の現在G数を入力します。履歴は最新の行を「前回」とし、同じ行のスタートと出玉を入力します。出玉は任意です。</p>
+  <h3>AT終了時の差</h3>
+  <p>最後の対決結果の信号から、伍王像が終了するまでの消化G数です。AT開始・終了時には信号が上がらず、液晶はAT終了時から数えます。</p>
+  <p class="eq">差 ＝ 現在G数 ＋ さかのぼった履歴の合計<br>− 液晶AT間G数 − CZ失敗回数 × 12G</p>
+  <p>差がマイナスを含む23G以下なら、AT後のCZ失敗を1回仮定します。次の履歴を足して1回分の補正を引き、初めて24G以上になった時点で止めます。補正の初期値は12Gです。</p>
+  <p>例として液晶65G・現在89Gなら差は24Gで、最終対決は敗北濃厚です。前回31G、2回前471Gなら、471Gの信号がCZ、31Gの信号が初戦の対決結果だった可能性があります。</p>
+  <h3>信号出玉はどの行を見る？</h3>
+  <p>信号の開始から2G間の出玉です。24枚以上ならライバルボーナスの可能性が高く、最後の勝敗を差だけで判断しにくいときの参考になります。24枚未満も勝利の根拠にはなりません。</p>
   <div class="mini-table">
-    <div><b>0スルー</b><span>前回 25〜35G ・ 2回前 100G以上</span></div>
-    <div><b>1スルー</b><span>2回前 25〜35G ・ 3回前 100G以上</span></div>
-    <div><b>2スルー</b><span>3回前 25〜35G ・ 4回前 100G以上</span></div>
+    <div><b>0スルー</b><span>前回の信号出玉を参照</span></div>
+    <div><b>1スルー</b><span>2回前の信号出玉を参照</span></div>
+    <div><b>2スルー</b><span>3回前の信号出玉を参照</span></div>
   </div>
-  <p>前回ATでビクトリーチャージに一度も当選しなかった場合、次回AT間天井は液晶599G＋αに短縮されます。100G以上でも大量獲得後の信号の可能性があり、履歴だけでは確定できません。</p>
-  <h3>連チャン時は、ひとつ前のボーナスに注目</h3>
-  <p>信号の間隔は、その行の直前のボーナスの消化時間を含みます。古い順に200→27→38→28Gで終了時の差も28Gなら、70枚の払い出しが続いた例と整合します。38Gの部分が約90Gなら、27Gの行から始まったボーナスで勝利した可能性があります。</p>
-  <p>連チャンは参考判定です。直近の100G以上をCZ候補とし、次が25〜35G、以降がすべて25〜38Gなら短い間隔が続く例として表示します。これは作例をもとに置いた目安で、範囲外でも勝利とは断定できません。前回ATの出玉推移と照らし合わせてください。</p>
+  <p>出玉と差の示唆が食い違うときは、両方を表示して判定を保留します。信号の遅れやCZの長さで差は変わります。</p>
+  <h3>AT中の対決をさかのぼる</h3>
+  <p>100G以上の直近の履歴をCZ開始候補とします。大量獲得後のAT中の信号の可能性もあります。CZ候補から初戦までの目安は、従来の「30G前後」を25〜35Gとして扱います。ここには継続中の20G基準を適用しません。</p>
+  <p>AT継続中と推定した当選間隔が20G以下なら、直前のボーナスをライバルボーナスとみます。21G以上なら途中の勝敗は判別しません。間隔が示すのは1つ前のボーナス、出玉が示すのはその行のボーナスです。</p>
+  <p>例として古い順に200G → 31G → 20Gなら、20Gの間隔から31Gの行のボーナスを推定します。最後の20Gの行については、AT終了時の差とその行の出玉を参照します。</p>
+  <h3>天井短縮について</h3>
+  <p>前回ATでビクトリーチャージ非当選なら次回AT間天井は液晶599G＋αに短縮されます。最終対決が敗北でも、途中に勝利があれば対決未勝利による短縮には該当しません。</p>
+  <p>上位AT後・設定変更後も短縮対象です。確認済みの状況を入力すると、その情報を優先します。「低い」「薄い」「判別不可」は、天井が短縮されていないことを意味しません。</p>
   <button class="done" data-close>閉じる</button>
 </dialog>
 <script>
 "use strict";
 
-// 入力した履歴は直近の「スタート」から順番に並べる。各値はその信号の前の区間。
-const FIRST_MIN = 25, FIRST_MAX = 35, CZ_MARK = 100;
-const isFirst = n => FIRST_MIN <= n && n <= FIRST_MAX;
+// history[0] は前回。スタートはその信号に至る間隔、出玉はその信号の開始後2G分。
+const FIRST_MIN=25, FIRST_MAX=35, CZ_MARK=100, RIVAL_COINS=24;
+const isFirst = n => FIRST_MIN<=n && n<=FIRST_MAX;
+const isRivalHint = amount => amount!=null && amount>=RIVAL_COINS;
+const bandFor = d => d<24 ? 'cz' : d<=33 ? 'loss' : d===34 ? 'leanLoss'
+  : d<=36 ? 'uncertain' : d<=39 ? 'leanWin' : 'unlikelyLoss';
 
-// 連チャン例の照合用。勝利と敗北を分ける閾値ではない。
-const isShortInterval = n => 25 <= n && n <= 38;
-
-function judge(lcd, now, history, unit = 12) {
-  let sum = now, k = 0;
-  let diff = now - lcd;
-  const steps = [{ k, sum, diff }];
-  // 24G以下の段階でのみ、失敗CZをもう1回仮定する。
-  while (diff <= 24 && k < history.length) {
-    sum += history[k++];
-    diff = sum - lcd - k * unit;
-    steps.push({ k, sum, diff });
+// 100G以上の直近の信号をCZ開始候補と仮定する。CZ→初戦は継続中の間隔から除く。
+function estimateAt(history, coins, k) {
+  const anchor=history.findIndex((value,i)=>i>=k && value>=CZ_MARK);
+  const first=anchor>k ? anchor-1 : null;
+  const firstOK=first!==null && isFirst(history[first]);
+  const continuations=[];
+  for (let index=k; first!==null && index<first; index++) {
+    const interval=history[index];
+    const previousIndex=index+1;
+    const previousCoins=coins[previousIndex] ?? null;
+    continuations.push({
+      index, interval, previousIndex, previousCoins,
+      coinHint:isRivalHint(previousCoins),
+      verdict:interval<=20 ? 'rival' : 'unknown'
+    });
   }
-  const band = diff <= 24 ? 'cz' : diff <= 34 ? 'loss' : diff <= 40 ? 'uncertain' : 'win';
-  const base = {k, diff, sum, band, steps, lcd, now, unit, history};
-  if (band === 'cz') return {...base, status:'more', need: k+1};
-  if (band !== 'loss') return {...base, status:band};
-
-  // AT後の区間（k件）を除き、最も近い長い信号間隔をCZ候補にする。
-  const tail = history.slice(k);
-  const anchor = tail.findIndex(n => n >= CZ_MARK);
-  const spans = anchor === -1 ? tail : tail.slice(0,anchor);
-  const result = {...base, anchor, spans};
-  if (!tail.length) return {...result, status:'more', need:k+1};
-  if (anchor === 1 && isFirst(tail[0])) return {...result, status:'likely'};
-  if (anchor < 0 && spans.every(isShortInterval)) {
-    return {...result, status:'more', need:history.length+1};
-  }
-  // 「CZ候補 → 約30G → 短い間隔が継続」は単発の条件と区別して参考表示する。
-  if (anchor >= 2 && isFirst(tail[anchor-1]) && spans.every(isShortInterval)) {
-    return {...result, status:'chain'};
-  }
-  return {...result, status:'review'};
+  return {anchor,first,firstOK,continuations,
+    hasUnknown:continuations.some(c=>c.verdict==='unknown')};
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
+function judge(lcd,now,history,unit=12,coins=[]) {
+  let k=0, sum=now, diff=now-lcd;
+  const steps=[{k,sum,diff}];
+  while(diff<24 && k<history.length) {
+    sum+=history[k++];
+    diff=sum-lcd-k*unit;
+    steps.push({k,sum,diff});
+  }
+  const band=bandFor(diff);
+  const finalCoins=band==='cz' ? null : coins[k] ?? null;
+  const coinHint=isRivalHint(finalCoins);
+  const base={lcd,now,history,unit,coins,k,sum,diff,band,steps,finalCoins,coinHint};
+  // CZと見なした行の出玉が多いときは、信号種別自体を要確認とする。
+  const questionableCZ=[];
+  for(let i=0;i<k;i++) if(isRivalHint(coins[i])) questionableCZ.push(i);
+  if(band==='cz') return {...base,status:'more',need:k+1,continuations:[],questionableCZ};
+
+  const at=estimateAt(history,coins,k);
+  if(at.anchor>k && isRivalHint(coins[at.anchor])) questionableCZ.push(at.anchor);
+  const result={...base,...at,questionableCZ};
+  const winSide=band==='leanWin'||band==='unlikelyLoss';
+  if(winSide && coinHint) return {...result,status:'conflict'};
+  if(winSide) return {...result,status:'low'};
+  if(at.hasUnknown || at.anchor===k || (at.first!==null && !at.firstOK)) {
+    return {...result,status:'review'};
+  }
+  if(band==='uncertain' && !coinHint) return {...result,status:'uncertain'};
+  if(at.anchor<0) return {...result,status:'more',need:history.length+1};
+  if(band==='uncertain') return {...result,status:'supported'};
+  if(band==='leanLoss') return {...result,status:'possible'};
+  return {...result,status:at.continuations.length ? 'chain':'likely'};
+}
+
+// 実際の勝利・別の短縮条件を確認済みの場合のみ、ユーザー入力を優先。
+function overall(r, facts={}) {
+  if(facts.upper || facts.reset) return 'other';
+  if(facts.won) return 'knownWin';
+  if(r?.questionableCZ?.length) return "checkCZ";
+  return r?.status ?? 'empty';
+}
+if(typeof module!=='undefined' && module.exports) module.exports={judge,overall};
 </script>
 <script>
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
   const examples = [
-    ['0スルー｜単発の例', 210, 241, [25,182]],
-    ['1スルー｜CZを1回補正', 151, 27, [167,25,258]],
-    ['2スルー｜最終対決まで判別', 508, 79, [373,107]],
-    ['連チャン｜短い間隔が続く例', 100, 128, [28,38,27,200]],
-    ['連チャン｜途中に約90Gの間隔', 100, 128, [28,90,27,200]],
-    ['現在346Gの例｜液晶G数は未記載', null, 346, [228,41,27,438,199]]
+    ['実機例｜液晶65G・差24G',65,89,[31,471]],
+    ['0スルー｜前回の出玉27枚',210,241,[25,182],[27,0]],
+    ['1スルー｜2回前の出玉15枚',151,27,[167,25,258],[0,15,0]],
+    ['2スルー｜差27G・履歴不足',508,79,[373,107]],
+    ['仮の例｜差35G・信号出玉24枚',100,135,[31,200],[24,0]],
+    ['仮の例｜AT継続中の間隔20G',100,128,[20,31,200],[26,25,0]],
+    ['仮の例｜AT継続中の間隔21G',100,128,[21,31,200],[26,25,0]],
+    ['仮の例｜間隔38Gと28G',100,128,[28,38,27,200]],
+    ['仮の例｜間隔90Gと28G',100,128,[28,90,27,200]],
+    ['現在346Gの例｜液晶G数は未記載',null,346,[228,41,27,438,199],[0,0,0,0,0]]
   ];
   const rowName = i => i === 1 ? '前回' : i+'回前';
   const g = n => String(n).replace('-', '−') + 'G';
-  const rows = () => [...$('history').querySelectorAll('input')];
+  const rows = () => [...$('history').querySelectorAll('.games')];
+  const coinRows = () => [...$('history').querySelectorAll('.payout')];
   const normalized = value => value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0)-65248));
   const number = input => {
     const v = normalized(input.value);
@@ -413,8 +522,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
     for(let i = rows().length + 1; i <= total; i++){
       const el = document.createElement('div');
       el.className = 'entry';
-      el.innerHTML = '<label for="data'+i+'">'+rowName(i)+'</label><span class="hint" id="hint'+i+'"></span>'+
-        '<span class="field"><input type="text" id="data'+i+'" inputmode="numeric" autocomplete="off" placeholder="—" enterkeyhint="next" aria-describedby="hint'+i+'"><span>G</span></span>';
+      const field=(id,cls,name,unit) => '<span class="field"><input type="text" class="'+cls+'" id="'+id+i+'" aria-label="'+rowName(i)+'の'+name+'" inputmode="numeric" autocomplete="off" placeholder="—" enterkeyhint="next" aria-describedby="hint'+i+'"><span>'+unit+'</span></span>';
+      el.innerHTML='<div><label for="data'+i+'">'+rowName(i)+'</label><span class="hint" id="hint'+i+'"></span></div>'+
+        field('data','games','スタート','G')+field('coin','payout','信号出玉','枚');
       $('history').append(el);
     }
     const len = rows().length;
@@ -449,139 +559,166 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
       $('steps').append(p);
     };
     r.steps.slice(0,-1).forEach(step => {
-      line(step.k+'スルー仮定　'+formula(r,step)+'。24G以下のため、'+rowName(step.k+1)+'を加えて'+r.unit+'G引きます。');
+      line(step.k+'スルー仮定　'+formula(r,step)+'。23G以下のため、'+rowName(step.k+1)+'を加えて'+r.unit+'G引きます。');
     });
     line('合計 '+g(r.sum)+' − CZ補正 '+g(r.k*r.unit)+' ＝ '+g(r.sum - r.k*r.unit)+'。ここから液晶の'+g(r.lcd)+'を引くと'+g(r.diff)+'です。');
   }
-  function show(r) {
-    const {k, band, status, history, anchor, spans} = r;
-    $('skipBadge').textContent = band === 'cz' ? 'CZ '+(k+1)+'スルー以上の可能性' : '推定 CZ '+k+'スルー';
+  const lastLabel = {cz:'未判定',loss:'敗北濃厚',leanLoss:'敗北寄り',uncertain:'判断しにくい',leanWin:'勝利寄り',unlikelyLoss:'敗北の可能性が低い'};
+  const factsNow=()=>({won:$('won').checked,upper:$('upper').checked,reset:$('resetAfter').checked});
+  const row = i => rowName(i+1);
+  function describe(r, facts){
+    const state=overall(r,facts);
+    if(state==='other'){
+      const route=[facts.upper?'上位AT後':'',facts.reset?'設定変更後':''].filter(Boolean).join('・');
+      return verdict('good','check','別の条件で天井短縮の対象',route+'を選択中です。'+(facts.won?'対決勝利があっても、この条件で短縮の対象です。':'対決未勝利とは別に短縮の対象です。'));
+    }
+    if(state==='knownWin') return verdict('idle','info','対決未勝利には非該当','前回AT中の勝利を確認済みです。最終対決の結果にかかわらず、未勝利による短縮には該当しません。');
+    if(!r) return;
+    const shortNote='対決未勝利なら次回AT間天井は液晶599G＋αです。';
+    if(state==='checkCZ'){
+      const suspect=r.questionableCZ.map(i=>row(i)+' '+r.coins[i]+'枚').join('、');
+      return verdict('warn','alert','CZの判別を保留','CZ候補の信号出玉が24枚以上です（'+suspect+'）。ボーナスの可能性があるため、信号の種類を確認してください。');
+    }
+    if(state==='conflict') return verdict('warn','alert','差と信号出玉が食い違います','ゲーム数の差は勝利を、信号出玉はライバルボーナスを示唆しています。前回ATの出玉推移も確認してください。');
+    if(state==='low') return verdict('idle','info',r.band==='leanWin'?'対決未勝利の可能性は低め':'対決未勝利の可能性は薄い',
+      r.band==='leanWin'?'差が37〜39Gで、最後の対決は勝利寄りです。':'差が40G以上あり、最後の対決で敗北した可能性は低いとみます。');
+    if(state==='uncertain') return verdict('warn','info','対決未勝利は判別不可','差が35〜36Gで最終対決の勝敗が分かれます。'+(r.finalCoins===null?'「'+row(r.k)+'」の信号出玉も確認してください。':'出玉からも敗北を強く示す材料は得られません。'));
+    if(state==='more'){
+      if(r.band==='cz')return verdict('info','info','次の履歴が必要です','差が23G以下です。「'+row(r.k)+'」のスタートを足し、CZ補正をもう1回引きます。');
+      const instructions = r.history.length===r.k ? '「'+row(r.k)+'」と「'+row(r.k+1)+'」' : '「'+row(r.history.length)+'」';
+      return verdict('info','info','未勝利の判別には履歴が必要です',instructions+'のスタートを入力してください。100G以上の信号を目安に、前回ATの範囲を推定します。');
+    }
+    if(state==='review'){
+      const message=r.hasUnknown?'AT継続中とみた間隔に21G以上が含まれています。最後の対決が敗北でも、途中で勝利したかは分かりません。':
+        r.anchor===r.k?'最終対決の候補が100G以上で、CZ開始の信号と区別できません。':'CZ候補の次の間隔が初戦の目安（25〜35G）から外れています。ATの開始位置を確認してください。';
+      return verdict('warn','info','対決未勝利は判別不可',message);
+    }
+    if(state==='supported') return verdict('info','info','信号出玉は敗北を示唆','差だけでは勝敗を判断できません。出玉はライバルボーナスを示唆し、未勝利の可能性が残ります。');
+    if(state==='possible')return verdict('info','info','対決未勝利の可能性あり','最終対決は敗北寄りです。途中の勝利を示す材料は見当たりません。'+shortNote);
+    if(state==='chain')return verdict('info','info','連チャン中も未勝利の可能性あり','継続中とみた間隔はすべて20G以下です。ATの範囲は推定です。'+shortNote);
+    verdict('good','check','対決未勝利の可能性が高い','CZ成功後の初戦で敗れて終了した履歴と合います。'+shortNote);
+  }
+  function addLine(parent,title,body,style=''){
+    const item=document.createElement('div');
+    const heading=document.createElement('strong');
+    const info=document.createElement('span');
+    item.className='reading '+style;
+    heading.textContent=title;
+    info.textContent=body;
+    item.append(heading,info);
+    parent.hidden=false;
+    parent.append(item);
+  }
+  function show(r,facts) {
+    const {k,history,band,diff,finalCoins,coinHint,anchor,first,continuations}=r;
+    $('skipBadge').textContent=band==='cz'?'CZ '+(k+1)+'スルー以上の可能性':'推定 CZ '+k+'スルー';
     $('skipBadge').classList.add('active');
-    $('diffCaption').textContent = band === 'cz' ? '計算途中の差' : 'AT終了時の差';
-    $('diff').textContent = g(r.diff);
-    $('last').textContent = {cz:'未判定',loss:'敗北寄り',uncertain:'勝敗不明',win:'勝利寄り'}[band];
-    for (let i=1; i<=k; i++) hint(i,'CZ失敗の候補');
+    $('diffCaption').textContent=band==='cz'?'計算途中の差':'AT終了時の差';
+    $('diff').textContent=g(diff);
+    $('last').textContent=lastLabel[band];
+    $('last').classList.toggle('compact',band==='unlikelyLoss');
     document.querySelector('[data-band="'+band+'"]').classList.add('matched');
     calculation(r);
-    const evidence = text => {
-      $('evidence').hidden = false;
-      $('evidence').textContent = text;
-    };
-    const ensure = n => {
-      if(n > rows().length) addRows(n);
-    };
-    if(band === 'cz'){
-      ensure(k+1);
+    describe(r,facts);
+    for(let i=1;i<=k;i++) hint(i,'CZ失敗候補');
+    if(band==='cz'){
+      for(const i of r.questionableCZ) hint(i+1,'出玉を確認',true);
+      if(rows().length<k+1) addRows(k+1);
       hint(k+1,'次に入力',true);
-      verdict('info','info','次の履歴が必要です','差が24G以下のため、通常時のCZと推定します。「'+rowName(k+1)+'」を入力すると、'+g(r.unit)+'を補正して再計算します。');
       return;
     }
-    if (status === 'uncertain'){
-      verdict('warn','info','短縮の判別は保留','差が35〜40Gで、ライバルボーナスとビクトリーボーナスのどちらでも成立します。前回ATの出玉推移を確認してください。');
-      return;
+    if(rows().length<k+1) addRows(k+1);
+    hint(k+1,'最終対決候補',true);
+    if(r.status==='more'){
+      addRows(Math.max(history.length+1,k+2));
+      if(history.length>k) hint(history.length+1,'次に入力',true);
+      else hint(k+2,'履歴を照合',true);
     }
-    if (status === 'win'){
-      verdict('idle','info','対決未勝利の可能性は低め','差が41G以上で、最後の対決は勝利してビクトリーボーナスに入った可能性が高いです。勝敗の確定はできません。');
-      return;
+    const coinsTitle=row(k)+'の信号出玉　'+(finalCoins===null?'未入力':finalCoins+'枚');
+    const coinText=coinHint?'24枚以上のため、ライバルボーナスの可能性が高いです。':
+      finalCoins===null?'最終対決の候補です。出玉が分かれば、この行に入力してください。':
+      '24枚未満です。出玉だけでは勝敗を判断できません。';
+    addLine($('coinEvidence'),coinsTitle,coinText,coinHint?'positive':'');
+    if(anchor>k){
+      hint(anchor+1,'CZ開始候補');
+      if(first>k) hint(first+1,'初戦候補');
+      const label=row(anchor)+' '+g(history[anchor])+' → '+row(first)+' '+g(history[first]);
+      const detail=r.firstOK?'CZ開始から初戦までの間隔と推定します。':'初戦の目安（25〜35G）から外れます。';
+      addLine($('evidence'),label,detail+'100G以上でもAT中の信号の可能性があります。');
     }
-    const first = rowName(k+1), second = rowName(k+2);
-    const tail = history.slice(k);
-    const path = tail.slice(0,anchor < 0 ? undefined : anchor+1).reverse().map(g).join(' → ');
-    if (anchor > 0) hint(k+anchor+1, 'CZ開始の候補');
-    if (anchor === 0) hint(k+1, '間隔を確認');
-    for (let i=0; i<spans.length; i++) {
-      hint(k+i+1, i===0 ? '最終対決の候補' : '対決の候補');
+    for(const c of continuations){
+      if(c.index>k) hint(c.index+1,'AT継続候補');
+      const past=row(c.previousIndex);
+      const title=row(c.index)+'の間隔 '+g(c.interval)+' → '+past+'のボーナス';
+      const comment=c.verdict==='rival'?'AT継続中なら、直前はライバルボーナスと推定します。':
+        '21G以上のため、途中の対決の勝敗は判別しません。';
+      const payout=c.previousCoins===null?'':past+'の出玉は'+c.previousCoins+'枚です。'+(c.coinHint?'出玉はライバルボーナスを示唆します。':'');
+      addLine($('evidence'),title,comment+payout,c.verdict==='unknown'?'unknown':'');
     }
-    if (status === 'likely'){
-      verdict('good','check','天井短縮の可能性が高い','CZ成功後の初戦で敗れ、そのままATが終了した履歴と合います。対決未勝利なら次回天井は液晶599G＋αです。');
-      evidence(first+' '+g(tail[0])+'（30G前後）と'+second+' '+g(tail[1])+'（100G以上）の両方が条件に一致しました。');
-      return;
-    }
-    if(status === 'more'){
-      ensure(Math.max(k+2,r.need));
-      const pair = !tail.length;
-      const moreChain = tail.length > 1 || (tail.length === 1 && !isFirst(tail[0]));
-      if(pair) {
-        hint(k+1,'30G前後を確認',true);
-        hint(k+2,'100G以上を確認',true);
-      } else hint(r.need,'次に入力',true);
-      const need = pair ? '「'+first+'」と「'+second+'」' : '「'+rowName(r.need)+'」';
-      verdict('info','info','短縮判別は履歴待ち','最後はライバルボーナスの可能性が高いです。AT中に勝利がなかったかを調べるため、'+need+'を入力してください。');
-      evidence(moreChain ? '連チャンの可能性もあるため、さらに前に100G以上のCZ候補があるか確認します。' :
-        '単発の目安は、'+first+'が30G前後（25〜35G）、'+second+'が100G以上です。');
-      return;
-    }
-    if(status === 'chain'){
-      verdict('info','info','連チャンでも短縮の可能性あり','短い間隔が続き、70枚のライバルボーナスが連続した例と合います。前回AT中に大きな出玉増加がないか確認してください。');
-      evidence('古い順に '+path+'。CZ候補の次が25〜35G、以降が25〜38Gの範囲にあるため、参考判定です。');
-      return;
-    }
-    // 長い間隔は、その行ではなく直前のボーナスの消化時間を含む。
-    const longer = spans.findIndex(n => n > 38);
-    if(longer >= 0 && anchor > longer + 1 && isFirst(tail[anchor-1])){
-      const label = rowName(k+longer+1);
-      const prev = rowName(k+longer+2);
-      hint(k+longer+1,'長い間隔に注意');
-      const note = prev+'の信号から始まったボーナスで勝利した可能性があります。';
-      verdict('warn','alert','途中勝利の可能性あり',label+'の'+g(spans[longer])+'は短い連チャン例よりも長い間隔です。'+note);
-      evidence('古い順に '+path+'。最終対決が敗北でも未勝利とは限りません。スランプグラフで確認してください。');
-    } else {
-      const message = anchor < 0
-        ? '100G以上のCZ候補が見つかりません。途中勝利の可能性もあるため、さらに前の履歴と出玉推移を確認してください。'
-        : '最終対決は敗北寄りですが、単発と連チャンの未勝利例には一致しません。前回ATの出玉推移を確認してください。';
-      verdict('warn','info','短縮の判別は保留',message);
-      evidence('古い順に '+path+'。単発の目安は、'+first+'が25〜35G、'+second+'が100G以上です。');
+    if(r.questionableCZ.length){
+      for(const i of r.questionableCZ) hint(i+1,'出玉を確認',true);
     }
   }
   function update(){
-    const inputs = rows();
-    const fields = [$('lcdGames'),$('dataNow'),...inputs,$('czUnit')];
-    const values = fields.map(number);
-    const [lcd, now] = values, unit = values[values.length-1];
-    const hist = values.slice(2,-1);
-    fields.forEach(el => el.removeAttribute('aria-invalid'));
-    inputs.forEach((el,i) => hint(i+1,''));
-    $('resetUnit').hidden = unit === 12;
-    $('error').hidden = true;
-    $('skipBadge').textContent = '入力待ち';
+    const inputs=rows(), payouts=coinRows();
+    const fields=[$('lcdGames'),$('dataNow'),...inputs,...payouts,$('czUnit')];
+    const facts=factsNow();
+    const labels=[facts.won?'勝利あり':'',facts.upper?'上位AT後':'',facts.reset?'設定変更後':''].filter(Boolean);
+    $('factsSummary').textContent=labels.length ? labels.length+'件選択中':'任意';
+    fields.forEach(el=>el.removeAttribute('aria-invalid'));
+    inputs.forEach((el,i)=>hint(i+1,''));
+    $('skipBadge').textContent='入力待ち';
     $('skipBadge').classList.remove('active');
-    $('calculation').hidden = true;
-    $('evidence').hidden = true;
-    $('diffCaption').textContent = 'AT終了時の差';
-    $('diff').textContent = $('last').textContent = '—';
-    document.querySelectorAll('.matched').forEach(el => el.classList.remove('matched'));
-    function invalid(input,msg) {
-      $('skipBadge').textContent = '入力エラー';
-      input.setAttribute('aria-invalid','true');
-      $('error').textContent = msg;
-      $('error').hidden = false;
+    $('calculation').hidden=true;
+    for(const id of ['evidence','coinEvidence']){
+      $(id).hidden=true;
+      $(id).replaceChildren();
+    }
+    $('error').hidden=true;
+    $('diffCaption').textContent='AT終了時の差';
+    $('last').classList.remove('compact');
+    $('diff').textContent=$('last').textContent='—';
+    document.querySelectorAll('.matched').forEach(el=>el.classList.remove('matched'));
+    const lcd=number($('lcdGames')),now=number($('dataNow')),unit=number($('czUnit'));
+    const history=inputs.map(number),coins=payouts.map(number);
+    $('resetUnit').hidden=unit===12;
+    function invalid(field,msg){
+      field.setAttribute('aria-invalid','true');
+      $('skipBadge').textContent='入力エラー';
+      $('error').textContent=msg;
+      $('error').hidden=false;
       verdict('error','alert','入力を確認してください',msg);
     }
-    const bad = values.findIndex(n => Number.isNaN(n));
-    if(bad !== -1) {
-      const label = fields[bad].labels[0].textContent.trim().split('\n')[0];
-      return invalid(fields[bad],label+'は0以上の整数で入力してください。');
+    const bad=fields.find(el=>Number.isNaN(number(el)));
+    if(bad){
+      const name=bad.getAttribute('aria-label') || bad.labels[0].textContent.trim().split('\n')[0];
+      return invalid(bad,name+'は0以上の整数で入力してください。');
     }
-    if(unit === null || unit < 5 || unit > 25)
-      return invalid($('czUnit'),'CZ補正は5〜25Gの整数で入力してください。');
-    while(hist.length && hist[hist.length-1] === null) hist.pop();
-    const gap = hist.indexOf(null);
-    if(gap !== -1) return invalid(inputs[gap],'「'+rowName(gap+1)+'」が空欄です。前回から順番に入力してください。');
-    if(lcd === null || now === null) {
-      const what = lcd === null && now === null ? '液晶のAT間G数とデータ機の現在G数' : lcd === null ? '液晶のAT間G数' : 'データ機の現在G数';
+    if(unit===null || unit<5 || unit>25) return invalid($('czUnit'),'CZ補正は5〜25Gの整数で入力してください。');
+    while(history.length && history[history.length-1]===null) history.pop();
+    const gap=history.indexOf(null);
+    if(gap>=0) return invalid(inputs[gap],'「'+row(gap)+'」のスタートが空欄です。前回から順に入力してください。');
+    const loose=coins.findIndex((v,i)=>v!==null && i>=history.length);
+    if(loose>=0) return invalid(inputs[loose],'「'+row(loose)+'」の出玉に対応するスタートも入力してください。');
+    if(lcd===null || now===null){
+      if(labels.length){$('skipBadge').textContent='確認状況を反映';return describe(null,facts);}
+      const what=lcd===null && now===null?'液晶のAT間G数とデータ機の現在G数':lcd===null?'液晶のAT間G数':'データ機の現在G数';
       return verdict('idle','clock','未判定',what+'を入力してください。');
     }
-    if(!Number.isSafeInteger(hist.reduce((total,n)=>total+n,now)+lcd+hist.length*unit))
+    if(!Number.isSafeInteger(history.reduce((a,b)=>a+b,now)+lcd+history.length*unit))
       return invalid($('dataNow'),'数値が大きすぎます。ゲーム数を確認してください。');
-    show(judge(lcd,now,hist,unit));
+    show(judge(lcd,now,history,unit,coins.slice(0,history.length)),facts);
   }
-  function setValues(lcd, now, hist, unit) {
+  function setValues(lcd, now, hist, unit, coins=[]) {
+    $('facts').open=false;
+    for(const id of ['won','upper','resetAfter']) $(id).checked=false;
     $('lcdGames').value = lcd ?? '';
     $('dataNow').value = now ?? '';
     $('czUnit').value = unit;
     $('history').replaceChildren();
     addRows(Math.max(3,hist.length));
     hist.forEach((v,i) => $('data'+(i+1)).value = v);
+    coins.forEach((v,i)=>$('coin'+(i+1)).value=v??'');
     $('process').open = false;
     update();
   }
@@ -598,7 +735,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
       if(e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) modal.close();
     });
   });
-  examples.forEach(([title,lcd,now,hist])=>{
+  examples.forEach(([title,lcd,now,hist,coins])=>{
     const b = document.createElement('button');
     const t = document.createElement('strong'), p = document.createElement('span');
     t.textContent = title;
@@ -606,10 +743,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
     b.append(t,p);
     b.addEventListener('click',()=>{
       $('examples').close();
-      setValues(lcd,now,hist,12);
+      setValues(lcd,now,hist,12,coins);
     });
     $('samples').append(b);
   });
+  // LINEなどのアプリ内ブラウザで以前のページが残るときに、手動で別URLを取得。
+  if (location.protocol==='https:' || location.protocol==='http:') {
+    $('reloadPage').hidden=false;
+    $('reloadPage').addEventListener('click',()=>{
+      const hasData=[$('lcdGames'),$('dataNow'),...rows(),...coinRows()].some(x=>x.value.trim()!=='')
+        || number($('czUnit'))!==12 || Object.values(factsNow()).some(Boolean);
+      if(hasData && !window.confirm('入力内容が消えます。ページを再読み込みしますか？')) return;
+      const url=new URL(location.href);
+      url.searchParams.set('v',String(Date.now()));
+      location.replace(url.href);
+    });
+  }
   $('how').addEventListener('click',()=>openDialog('help'));
   $('sampleBtn').addEventListener('click',()=>openDialog('examples'));
   $('toggleExtraBtn').addEventListener('click',()=>{addRows(rows().length+2); update()});
@@ -621,12 +770,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {judge};
   document.addEventListener('input',e=>{ if(e.target.tagName==='INPUT' && !e.isComposing) update() });
   document.addEventListener('compositionend',update);
   document.addEventListener('focusout',e=>{
-    if(e.target.tagName==='INPUT') e.target.value = normalized(e.target.value);
+    if(e.target.type==='text') e.target.value = normalized(e.target.value);
   });
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Enter' || e.isComposing || e.target.tagName!=='INPUT') return;
+    if(e.key!=='Enter' || e.isComposing || e.target.type!=='text') return;
     e.preventDefault();
-    const order = [$('lcdGames'),$('dataNow'),...rows()];
+    const order = e.target.classList.contains('payout') ? coinRows() : [$('lcdGames'),$('dataNow'),...rows()];
     const idx = order.indexOf(e.target);
     if(idx>=0 && idx<order.length-1) order[idx+1].focus();
     else e.target.blur();
